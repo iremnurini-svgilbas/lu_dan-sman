@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İÜC Öğrenci Takip Sistemi</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%); min-height: 100vh; padding: 20px; }
+        .main-container { max-width: 1600px; margin: 0 auto; background: white; border-radius: 24px; box-shadow: 0 25px 70px rgba(0,0,0,0.4); padding: 40px; }
+        .header { text-align: center; margin-bottom: 40px; padding-bottom: 30px; border-bottom: 3px solid #e5e7eb; }
+        h1 { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 2.5em; margin-bottom: 10px; font-weight: 800; }
+        .subtitle { color: #6b7280; font-size: 1.1em; font-weight: 500; }
+        .controls { display: flex; gap: 15px; margin-bottom: 35px; flex-wrap: wrap; justify-content: center; }
+        .btn { padding: 14px 28px; border: none; border-radius: 12px; font-size: 16px; cursor: pointer; transition: all 0.3s; font-weight: 600; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; }
+        .btn-primary:hover { box-shadow: 0 8px 15px rgba(59, 130, 246, 0.4); transform: translateY(-2px); }
+        .btn-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+        .btn-success:hover { box-shadow: 0 8px 15px rgba(16, 185, 129, 0.4); transform: translateY(-2px); }
+        .btn-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
+        .btn-warning:hover { box-shadow: 0 8px 15px rgba(245, 158, 11, 0.4); transform: translateY(-2px); }
+        .btn-info { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; }
+        .btn-info:hover { box-shadow: 0 8px 15px rgba(139, 92, 246, 0.4); transform: translateY(-2px); }
+        .btn-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; }
+        .btn-danger:hover { box-shadow: 0 8px 15px rgba(239, 68, 68, 0.4); transform: translateY(-2px); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 35px; }
+        .stat-card { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; padding: 25px; border-radius: 16px; text-align: center; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3); transition: transform 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-value { font-size: 3em; font-weight: bold; margin-bottom: 8px; }
+        .stat-label { font-size: 0.95em; opacity: 0.95; font-weight: 500; }
+        .form-section { background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); padding: 25px; border-radius: 16px; margin-bottom: 25px; display: none; border: 2px solid #d1d5db; }
+        .form-section.active { display: block; animation: slideDown 0.3s ease; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 8px; font-weight: 700; color: #1f2937; font-size: 0.95em; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #d1d5db; border-radius: 10px; font-size: 15px; transition: all 0.3s; }
+        input:focus, select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; padding: 12px; background: white; border-radius: 10px; border: 2px solid #d1d5db; }
+        .checkbox-group input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+        .checkbox-group label { margin: 0; cursor: pointer; }
+        .content-wrapper { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-top: 25px; }
+        .main-content { background: #ffffff; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; }
+        .main-content h2 { color: #1e3a8a; margin-bottom: 20px; font-size: 1.5em; font-weight: 700; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #f3f4f6; }
+        th { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; font-weight: 700; font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr { background: white; }
+        tr:hover td { background-color: #f9fafb; }
+        tr:last-child td { border-bottom: none; }
+        .danisman-badge { display: inline-block; padding: 10px 16px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border-radius: 10px; font-weight: 700; font-size: 0.95em; box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3); margin-bottom: 10px; }
+        .mezun-row { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important; border-left: 5px solid #dc2626; }
+        .mezun-row:hover { background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%) !important; }
+        .mezun-row td { font-weight: 600; color: #991b1b; }
+        .donem-select { padding: 6px 10px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; background: white; width: auto; min-width: 120px; }
+        .donem-select:hover { border-color: #3b82f6; }
+        .donem-select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .mezun-checkbox { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .mezun-checkbox input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        .mezun-checkbox label { margin: 0; cursor: pointer; font-size: 0.9em; font-weight: 600; color: #dc2626; }
+        .sidebar { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border: 1px solid #bae6fd; }
+        .sidebar h2 { color: #0c4a6e; margin-bottom: 20px; font-size: 1.4em; font-weight: 700; }
+        .kontenjan-table { width: 100%; margin-bottom: 20px; }
+        .kontenjan-iyi { color: #15803d; font-weight: 800; font-size: 1.1em; }
+        .kontenjan-az { color: #c2410c; font-weight: 800; font-size: 1.1em; }
+        .kontenjan-tam { color: #dc2626; font-weight: 800; font-size: 1.1em; }
+        .alert { padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 0.95em; font-weight: 500; }
+        .alert-warning { background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
+        .alert-success { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+        .alert-danger { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; }
+        .alert-info { background: #dbeafe; color: #1e40af; border-left: 4px solid #3b82f6; }
+        .delete-btn { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85em; font-weight: 600; transition: all 0.3s; }
+        .delete-btn:hover { box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4); transform: translateY(-2px); }
+        .durum-container { display: flex; flex-direction: column; gap: 5px; }
+        .save-status { position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white; padding: 12px 20px; border-radius: 10px; font-weight: 600; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4); display: none; animation: fadeInOut 2s; }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0; } 10%, 90% { opacity: 1; } }
+        @media (max-width: 1200px) { .content-wrapper { grid-template-columns: 1fr; } }
+        input[type="file"] { display: none; }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1>İstanbul Üniversitesi-Cerrahpaşa</h1>
+            <div class="subtitle">Endüstri Mühendisliği Yüksek Lisans Öğrenci Takip Sistemi</div>
+        </div>
+        <div class="alert alert-success" style="text-align: center;">
+            💾 <strong>Otomatik Kaydetme Aktif!</strong> Tüm değişiklikler otomatik olarak kaydedilir.
+        </div>
+        <div class="stats" id="stats">
+            <div class="stat-card"><div class="stat-value" id="toplamHoca">0</div><div class="stat-label">Toplam Danışman</div></div>
+            <div class="stat-card"><div class="stat-value" id="toplamOgrenci">0</div><div class="stat-label">Toplam Öğrenci</div></div>
+            <div class="stat-card"><div class="stat-value" id="mezunOlacak">0</div><div class="stat-label">Mezun Olacak</div></div>
+            <div class="stat-card"><div class="stat-value" id="toplamKontenjan">0</div><div class="stat-label">Boş Kontenjan</div></div>
+        </div>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="toggleForm('hocaForm')">➕ Yeni Danışman Ekle</button>
+            <button class="btn btn-success" onclick="toggleForm('ogrenciForm')">👨‍🎓 Yeni Öğrenci Ekle</button>
+            <button class="btn btn-warning" onclick="mezunlariKaldir()">🎓 Mezunları Kaldır</button>
+            <button class="btn btn-info" onclick="kontenjanExceleCikart()">📊 Kontenjan Raporu</button>
+            <button class="btn btn-primary" onclick="yedekAl()">💾 Yedek Al</button>
+            <button class="btn btn-success" onclick="document.getElementById('fileInput').click()">📂 Yedek Yükle</button>
+            <button class="btn btn-danger" onclick="verileriSifirla()">🔄 Verileri Sıfırla</button>
+        </div>
+        <input type="file" id="fileInput" accept=".json" onchange="yedekYukle(event)">
+        <div id="hocaForm" class="form-section">
+            <h3 style="margin-bottom: 18px; color: #1e3a8a; font-weight: 700;">➕ Yeni Danışman Ekle</h3>
+            <div class="form-group"><label>Danışman Adı Soyadı:</label><input type="text" id="hocaAdi" placeholder="Örn: Prof. Dr. Ahmet Yılmaz"></div>
+            <button class="btn btn-primary" onclick="hocaEkle()">Ekle</button>
+            <button class="btn" onclick="toggleForm('hocaForm')" style="background: #9ca3af; color: white;">İptal</button>
+        </div>
+        <div id="ogrenciForm" class="form-section">
+            <h3 style="margin-bottom: 18px; color: #059669; font-weight: 700;">👨‍🎓 Yeni Öğrenci Ekle</h3>
+            <div id="kontenjanUyari" style="display: none;"></div>
+            <div class="form-group"><label>Öğrenci Adı Soyadı:</label><input type="text" id="ogrenciAdi" placeholder="Örn: Ali Demir"></div>
+            <div class="form-group"><label>Danışman Seç:</label><select id="ogrenciHocasi" onchange="kontenjanKontrol()"></select></div>
+            <div class="form-group"><label>Tez Dönemi:</label><select id="ogrenciDonemi"><option value="">Belirlenmedi</option><option value="1">1. Dönem</option><option value="2">2. Dönem</option><option value="3">3. Dönem</option><option value="4">4. Dönem</option><option value="5">5. Dönem</option><option value="6">6. Dönem</option></select></div>
+            <div class="form-group"><div class="checkbox-group"><input type="checkbox" id="ogrenciMezun"><label for="ogrenciMezun" style="color: #dc2626; font-weight: 700;">🎓 Mezun Olacak (Tez savunması yapacak)</label></div></div>
+            <button class="btn btn-success" onclick="ogrenciEkle()">Ekle</button>
+            <button class="btn" onclick="toggleForm('ogrenciForm')" style="background: #9ca3af; color: white;">İptal</button>
+        </div>
+        <div class="content-wrapper">
+            <div class="main-content">
+                <h2>📋 Öğretim Üyeleri ve Öğrencileri</h2>
+                <table><thead><tr><th>Danışman</th><th>Öğrenci</th><th>Dönem & Durum</th><th>İşlem</th></tr></thead><tbody id="student-data"></tbody></table>
+            </div>
+            <div class="sidebar">
+                <h2>📊 Kontenjan Durumu</h2>
+                <table class="kontenjan-table"><thead><tr><th style="background: #0c4a6e; color: white; padding: 10px;">Danışman</th><th style="background: #0c4a6e; color: white; padding: 10px; text-align: center;">Mevcut</th><th style="background: #0c4a6e; color: white; padding: 10px; text-align: center;">Kontenjan</th></tr></thead><tbody id="kontenjan-ozeti"></tbody></table>
+                <div class="alert alert-warning">⚠️ <strong>Önemli:</strong> Her danışmanın maksimum 3, minimum 1 öğrencisi olmalıdır.</div>
+            </div>
+        </div>
+    </div>
+    <div class="save-status" id="saveStatus">💾 Kaydedildi!</div>
+    <script>
+        const VARSAYILAN_VERILER=[
+            {id:1,ad:"Doç. Dr. Ersin NAMLI",ogrenciler:[{ad:"Elif MERCAN",donem:"",mezunOlacak:false},{ad:"Zeynep Can",donem:"",mezunOlacak:false},{ad:"Begüm",donem:"",mezunOlacak:false}]},
+            {id:2,ad:"Dr.Öğr.Üyesi Ayşe Nur ADIGÜZEL TÜYLÜ",ogrenciler:[{ad:"Ayben YALAVAŞ",donem:"",mezunOlacak:false},{ad:"Elif Nur KAYA",donem:"",mezunOlacak:false},{ad:"Mürüvvet YIĞMAN",donem:"",mezunOlacak:false}]},
+            {id:3,ad:"Dr.Öğr.Üyesi Sinem BÜYÜKSAATÇI KİRİŞ",ogrenciler:[{ad:"Ece Nur HACIİSMAİLOĞLU",donem:"",mezunOlacak:false}]},
+            {id:4,ad:"Prof. Dr. Mehmet Mutlu YENİSEY",ogrenciler:[{ad:"Ani Diana KUYUMCU",donem:"",mezunOlacak:false}]},
+            {id:5,ad:"Prof. Dr. Tarık KÜÇÜKDENİZ",ogrenciler:[{ad:"Hakan ÖZEN",donem:"",mezunOlacak:false}]},
+            {id:6,ad:"Prof. Dr. Yusuf Sait TÜRKAN",ogrenciler:[{ad:"Beril Şevval DEVELİOĞLU",donem:"",mezunOlacak:false},{ad:"Kübra YILMAZ",donem:"",mezunOlacak:false}]},
+            {id:7,ad:"Doç.Dr.Dilek YILMAZ",ogrenciler:[{ad:"Hande Kuş",donem:"",mezunOlacak:false}]},
+            {id:8,ad:"Prof.Dr.Şule ÖNSEL EKİCİ",ogrenciler:[]},
+            {id:9,ad:"Dr.Öğr.Üyesi Özay ÖZAYDIN",ogrenciler:[]},
+            {id:10,ad:"Doç.Dr.Fatih TÜYSÜZ",ogrenciler:[{ad:"Egemen Yıldırım",donem:"",mezunOlacak:false}]},
+            {id:11,ad:"Dr.Öğr.Üyesi Funda Hatice SEZGİN",ogrenciler:[{ad:"Tuba Keskin",donem:"",mezunOlacak:false},{ad:"Hilal Ocak",donem:"",mezunOlacak:false},{ad:"Neslihan Acar",donem:"",mezunOlacak:false}]},
+            {id:12,ad:"Dr.Öğr.Üyesi Ömer ALGORABİ",ogrenciler:[{ad:"Eren Arda",donem:"",mezunOlacak:false},{ad:"Atilla",donem:"",mezunOlacak:false}]}
+        ];
+        
+        let hocalar=[];
+        let sonrakiId=13;
+        const MAX_OGRENCI=3;
+        
+        function verileriKaydet(){
+            try{
+                const veri={hocalar:hocalar,sonrakiId:sonrakiId};
+                localStorage.setItem('iuc_ogrenci_takip',JSON.stringify(veri));
+                gosterKaydedildi();
+            }catch(e){
+                console.error('Kaydetme hatası:',e);
+            }
+        }
+        
+        function verileriYukle(){
+            try{
+                const kayitli=localStorage.getItem('iuc_ogrenci_takip');
+                if(kayitli){
+                    const veri=JSON.parse(kayitli);
+                    hocalar=veri.hocalar;
+                    sonrakiId=veri.sonrakiId;
+                }else{
+                    hocalar=JSON.parse(JSON.stringify(VARSAYILAN_VERILER));
+                }
+            }catch(e){
+                console.error('Yükleme hatası:',e);
+                hocalar=JSON.parse(JSON.stringify(VARSAYILAN_VERILER));
+            }
+        }
+        
+        function gosterKaydedildi(){
+            const status=document.getElementById('saveStatus');
+            status.style.display='block';
+            setTimeout(()=>{status.style.display='none';},2000);
+        }
+        
+        function yedekAl(){
+            const veri={hocalar:hocalar,sonrakiId:sonrakiId,tarih:new Date().toISOString()};
+            const dataStr=JSON.stringify(veri,null,2);
+            const blob=new Blob([dataStr],{type:'application/json'});
+            const url=URL.createObjectURL(blob);
+            const link=document.createElement('a');
+            const tarih=new Date().toISOString().split('T')[0];
+            link.href=url;
+            link.download='IUC_Yedek_'+tarih+'.json';
+            link.click();
+            URL.revokeObjectURL(url);
+            alert('✅ Yedek dosyası indirildi!\n\nDosya: IUC_Yedek_'+tarih+'.json\n\nBu dosyayı güvenli bir yerde saklayın.');
+        }
+        
+        function yedekYukle(event){
+            const file=event.target.files[0];
+            if(!file)return;
+            const reader=new FileReader();
+            reader.onload=function(e){
+                try{
+                    const veri=JSON.parse(e.target.result);
+                    if(veri.hocalar&&Array.isArray(veri.hocalar)){
+                        if(confirm('⚠️ Mevcut veriler silinecek ve yedek yüklenecek!\n\nDevam etmek istiyor musunuz?')){
+                            hocalar=veri.hocalar;
+                            sonrakiId=veri.sonrakiId||13;
+                            verileriKaydet();
+                            sistemGuncelle();
+                            alert('✅ Yedek başarıyla yüklendi!');
+                        }
+                    }else{
+                        alert('❌ Geçersiz yedek dosyası!');
+                    }
+                }catch(err){
+                    alert('❌ Dosya okunamadı! Lütfen geçerli bir yedek dosyası seçin.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value='';
+        }
+        
+        function verileriSifirla(){
+            if(confirm('⚠️ DİKKAT!\n\nTÜM VERİLER SİLİNECEK ve başlangıç verilerine dönülecek!\n\nDevam etmek istiyor musunuz?')){
+                if(confirm('❓ Emin misiniz? Bu işlem geri alınamaz!')){
+                    hocalar=JSON.parse(JSON.stringify(VARSAYILAN_VERILER));
+                    sonrakiId=13;
+                    verileriKaydet();
+                    sistemGuncelle();
+                    alert('✅ Veriler başlangıç haline sıfırlandı!');
+                }
+            }
+        }
+        
+        function kontenjanExceleCikart(){
+            let csv='Danışman,Mevcut Öğrenci Sayısı,Boş Kontenjan\n';
+            hocalar.forEach(hoca=>{
+                const mevcut=hoca.ogrenciler.length;
+                const mezunOlacak=hoca.ogrenciler.filter(o=>o.mezunOlacak).length;
+                const devamEden=mevcut-mezunOlacak;
+                const kontenjan=MAX_OGRENCI-devamEden;
+                csv+='"'+hoca.ad+'",'+mevcut+','+kontenjan+'\n';
+            });
+            csv+='\nToplam Özet\n';
+            const toplamOgrenci=hocalar.reduce((sum,h)=>sum+h.ogrenciler.length,0);
+            const toplamKontenjan=hocalar.reduce((sum,h)=>{
+                const mevcut=h.ogrenciler.length;
+                const mezunOlacak=h.ogrenciler.filter(o=>o.mezunOlacak).length;
+                return sum+(MAX_OGRENCI-(mevcut-mezunOlacak));
+            },0);
+            csv+='"Toplam Danışman",'+hocalar.length+',\n';
+            csv+='"Toplam Öğrenci",'+toplamOgrenci+',\n';
+            csv+='"Toplam Boş Kontenjan",,'+toplamKontenjan+'\n';
+            const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+            const link=document.createElement('a');
+            const url=URL.createObjectURL(blob);
+            const tarih=new Date().toISOString().split('T')[0];
+            link.setAttribute('href',url);
+            link.setAttribute('download','IUC_Kontenjan_Raporu_'+tarih+'.csv');
+            link.style.visibility='hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            alert('✅ Kontenjan raporu indirildi!');
+        }
+        
+        function toggleForm(formId){const forms=['hocaForm','ogrenciForm'];forms.forEach(f=>{if(f===formId){document.getElementById(f).classList.toggle('active');}else{document.getElementById(f).classList.remove('active');}});if(formId==='hocaForm'&&document.getElementById(formId).classList.contains('active')){document.getElementById('hocaAdi').focus();}else if(formId==='ogrenciForm'&&document.getElementById(formId).classList.contains('active')){document.getElementById('ogrenciAdi').focus();danismanListesiniGuncelle();}}
+        function kontenjanKontrol(){const hocaId=parseInt(document.getElementById('ogrenciHocasi').value);const hoca=hocalar.find(h=>h.id===hocaId);const uyariDiv=document.getElementById('kontenjanUyari');if(hoca.ogrenciler.length>=MAX_OGRENCI){uyariDiv.style.display='block';uyariDiv.className='alert alert-danger';uyariDiv.innerHTML='<strong>🔴 DİKKAT!</strong> '+hoca.ad+' danışmanının '+hoca.ogrenciler.length+' öğrencisi var. Maksimum kapasiteye ulaşıldı!';}else if(hoca.ogrenciler.length===2){uyariDiv.style.display='block';uyariDiv.className='alert alert-warning';uyariDiv.innerHTML='<strong>⚠️ Uyarı:</strong> '+hoca.ad+' danışmanının '+hoca.ogrenciler.length+' öğrencisi var. Sadece 1 kontenjan kaldı.';}else{uyariDiv.style.display='block';uyariDiv.className='alert alert-success';uyariDiv.innerHTML='<strong>✅ İYİ:</strong> '+hoca.ad+' danışmanının '+(3-hoca.ogrenciler.length)+' boş kontenjanı var.';}}
+        function hocaEkle(){const ad=document.getElementById('hocaAdi').value.trim();if(!ad){alert('⚠️ Lütfen danışman adını girin!');return;}hocalar.push({id:sonrakiId++,ad:ad,ogrenciler:[]});document.getElementById('hocaAdi').value='';toggleForm('hocaForm');sistemGuncelle();alert('✅ '+ad+' başarıyla eklendi!');}
+        function ogrenciEkle(){const ad=document.getElementById('ogrenciAdi').value.trim();const hocaId=parseInt(document.getElementById('ogrenciHocasi').value);const donem=document.getElementById('ogrenciDonemi').value;const mezunOlacak=document.getElementById('ogrenciMezun').checked;if(!ad){alert('⚠️ Lütfen öğrenci adını girin!');return;}const hoca=hocalar.find(h=>h.id===hocaId);if(hoca.ogrenciler.length>=MAX_OGRENCI){alert('⚠️ '+hoca.ad+' danışmanının zaten '+hoca.ogrenciler.length+' öğrencisi var! (Maksimum: 3)');return;}hoca.ogrenciler.push({ad,donem:donem===""?"":parseInt(donem),mezunOlacak:mezunOlacak});document.getElementById('ogrenciAdi').value='';document.getElementById('ogrenciDonemi').value='';document.getElementById('ogrenciMezun').checked=false;toggleForm('ogrenciForm');sistemGuncelle();alert('✅ '+ad+' başarıyla eklendi!');}
+        function donemDegistir(hocaId,ogrenciIndex,yeniDonem){const hoca=hocalar.find(h=>h.id===hocaId);hoca.ogrenciler[ogrenciIndex].donem=yeniDonem===""?"":parseInt(yeniDonem);sistemGuncelle();}
+        function mezunDurumDegistir(hocaId,ogrenciIndex){const hoca=hocalar.find(h=>h.id===hocaId);hoca.ogrenciler[ogrenciIndex].mezunOlacak=!hoca.ogrenciler[ogrenciIndex].mezunOlacak;sistemGuncelle();}
+        function ogrenciSil(hocaId,ogrenciIndex){const hoca=hocalar.find(h=>h.id===hocaId);const ogrenci=hoca.ogrenciler[ogrenciIndex];if(confirm('❓ '+ogrenci.ad+' öğrencisini silmek istediğinizden emin misiniz?')){hoca.ogrenciler.splice(ogrenciIndex,1);sistemGuncelle();}}
+        function hocaSil(hocaId){const hoca=hocalar.find(h=>h.id===hocaId);if(confirm('❓ '+hoca.ad+' danışmanını ve tüm öğrencilerini silmek istediğinizden emin misiniz?')){hocalar=hocalar.filter(h=>h.id!==hocaId);sistemGuncelle();}}
+        function mezunlariKaldir(){let mezunSayisi=0;hocalar.forEach(hoca=>{mezunSayisi+=hoca.ogrenciler.filter(o=>o.mezunOlacak).length;});if(mezunSayisi===0){alert('⚠️ Mezun olarak işaretlenmiş öğrenci bulunmuyor.');return;}if(!confirm('❓ Mezunları kaldırmak istediğinizden emin misiniz?\n\n🎓 '+mezunSayisi+' öğrenci sistemden çıkarılacak')){return;}hocalar.forEach(hoca=>{hoca.ogrenciler=hoca.ogrenciler.filter(o=>!o.mezunOlacak);});sistemGuncelle();alert('✅ İşlem tamamlandı!\n\n🎓 '+mezunSayisi+' öğrenci mezun oldu ve sistemden kaldırıldı.');}
+        function danismanListesiniGuncelle(){const select=document.getElementById('ogrenciHocasi');select.innerHTML=hocalar.map(h=>'<option value="'+h.id+'">'+h.ad+' ('+h.ogrenciler.length+'/'+MAX_OGRENCI+')</option>').join('');if(select.options.length>0){kontenjanKontrol();}}
+        function tabloGuncelle(){const tbody=document.getElementById('student-data');tbody.innerHTML='';hocalar.forEach(hoca=>{if(hoca.ogrenciler.length>0){hoca.ogrenciler.forEach((ogrenci,index)=>{const rowClass=ogrenci.mezunOlacak?'mezun-row':'';const donemSelect='<select class="donem-select" onchange="donemDegistir('+hoca.id+','+index+',this.value)"><option value="" '+(ogrenci.donem===""?'selected':'')+'>Belirlenmedi</option><option value="1" '+(ogrenci.donem===1?'selected':'')+'>1. Dönem</option><option value="2" '+(ogrenci.donem===2?'selected':'')+'>2. Dönem</option><option value="3" '+(ogrenci.donem===3?'selected':'')+'>3. Dönem</option><option value="4" '+(ogrenci.donem===4?'selected':'')+'>4. Dönem</option><option value="5" '+(ogrenci.donem===5?'selected':'')+'>5. Dönem</option><option value="6" '+(ogrenci.donem===6?'selected':'')+'>6. Dönem</option></select>';const mezunCheckbox='<div class="mezun-checkbox"><input type="checkbox" id="mezun_'+hoca.id+'_'+index+'" '+(ogrenci.mezunOlacak?'checked':'')+' onchange="mezunDurumDegistir('+hoca.id+','+index+')"><label for="mezun_'+hoca.id+'_'+index+'">🎓 Mezun Olacak</label></div>';const row='<tr class="'+rowClass+'">'+(index===0?'<td rowspan="'+hoca.ogrenciler.length+'"><div class="danisman-badge">'+hoca.ad+'</div><button class="delete-btn" onclick="hocaSil('+hoca.id+')">🗑️ Sil</button></td>':'')+'<td>'+ogrenci.ad+'</td><td><div class="durum-container">'+donemSelect+mezunCheckbox+'</div></td><td><button class="delete-btn" onclick="ogrenciSil('+hoca.id+','+index+')">🗑️ Sil</button></td></tr>';tbody.innerHTML+=row;});}});}
+        function kontenjanGuncelle(){const tbody=document.getElementById('kontenjan-ozeti');tbody.innerHTML='';let toplamKontenjan=0;hocalar.forEach(hoca=>{const mevcut=hoca.ogrenciler.length;const mezunOlacak=hoca.ogrenciler.filter(o=>o.mezunOlacak).length;const devamEden=mevcut-mezunOlacak;const kontenjan=MAX_OGRENCI-devamEden;toplamKontenjan+=kontenjan;let sinif='';if(kontenjan===0){sinif='kontenjan-tam';}else if(kontenjan<=1){sinif='kontenjan-az';}else{sinif='kontenjan-iyi';}const kisaAd=hoca.ad.length>28?hoca.ad.substring(0,25)+'...':hoca.ad;const row='<tr><td style="font-size: 0.85em; padding: 10px;" title="'+hoca.ad+'">'+kisaAd+'</td><td style="text-align: center; padding: 10px; font-weight: 700;">'+mevcut+'</td><td class="'+sinif+'" style="text-align: center; padding: 10px;">'+kontenjan+'</td></tr>';tbody.innerHTML+=row;});document.getElementById('toplamKontenjan').textContent=toplamKontenjan;}
+        function istatistikleriGuncelle(){let toplamOgrenci=0;let mezunOlacak=0;hocalar.forEach(hoca=>{toplamOgrenci+=hoca.ogrenciler.length;mezunOlacak+=hoca.ogrenciler.filter(o=>o.mezunOlacak).length;});document.getElementById('toplamHoca').textContent=hocalar.length;document.getElementById('toplamOgrenci').textContent=toplamOgrenci;document.getElementById('mezunOlacak').textContent=mezunOlacak;}
+        function sistemGuncelle(){tabloGuncelle();kontenjanGuncelle();istatistikleriGuncelle();danismanListesiniGuncelle();verileriKaydet();}
+        
+        document.addEventListener('DOMContentLoaded',function(){
+            verileriYukle();
+            sistemGuncelle();
+        });
+    </script>
+</body>
+</html>
